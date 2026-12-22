@@ -1,6 +1,7 @@
 {
-  "version": "1.0.6",
-  "url": "https://github.com/Rafaellapa20/ScanMeier/releases/download/v1.0.6/ErnstMeier_Scanner_v1.0.6.apk",
+  "version": "1.0.7",
+  "url": "https://github.com/Rafaellapa20/ScanMeier/releases/download/v1.0.7/ErnstMeier_Scanner_v1.0.7.apk",
   "active": true,
+  "expires": "2027-01-01",
   "changelog": "Verbesserungen beim Barcode-Scan und Leistungsoptimierungen. Die App reagiert nun schneller und der Scanner erkennt Barcodes zuverlässiger."
 }

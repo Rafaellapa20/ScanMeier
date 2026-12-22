@@ -52,6 +52,7 @@ class MainActivity : AppCompatActivity() {
     private var isScanning = false
     private var isKeyboardMode = false
     private var isAppDisabled = false
+    private var lastStatusCheckTime: Long = 0
     private var networkCallback: ConnectivityManager.NetworkCallback? = null
     private var backPressedTime: Long = 0
 
@@ -191,18 +192,16 @@ class MainActivity : AppCompatActivity() {
 
         binding.btnRetry.setOnClickListener {
             binding.btnRetry.isEnabled = false
-            binding.btnRetry.alpha = 0.6f
-            binding.btnRetry.text = "Wird geladen..."
+            binding.btnRetry.alpha = 0.65f
             binding.btnRetry.postDelayed({
                 binding.btnRetry.isEnabled = true
                 binding.btnRetry.alpha = 1.0f
-                binding.btnRetry.setText(R.string.action_retry)
                 if (isAppDisabled) {
-                    checkForUpdatesOnStartup()
+                    checkForUpdatesOnStartup(isInitialLaunch = true)
                 } else {
                     loadInitialUrl()
                 }
-            }, 700)
+            }, 650)
         }
 
         binding.btnHome.setOnClickListener {
@@ -426,6 +425,8 @@ class MainActivity : AppCompatActivity() {
             return
         }
         if (isNetworkAvailable()) {
+            window.statusBarColor = ContextCompat.getColor(this, R.color.brand_primary_dark)
+            androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
             binding.appBarLayout.visibility = View.VISIBLE
             binding.webview.visibility = View.VISIBLE
             binding.btnToggleKeyboard.visibility = View.VISIBLE
@@ -442,6 +443,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showOfflineState() {
+        window.statusBarColor = android.graphics.Color.WHITE
+        androidx.core.view.WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = true
         binding.appBarLayout.visibility = View.GONE
         binding.webview.visibility = View.GONE
         binding.bottomButtons.visibility = View.GONE
@@ -627,7 +630,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     // Verificação ao abrir a app - bloqueia imediatamente se desativada, verifica update em background
-    private fun checkForUpdatesOnStartup() {
+    private fun checkForUpdatesOnStartup(isInitialLaunch: Boolean = true) {
+        lastStatusCheckTime = System.currentTimeMillis()
         Thread {
             try {
                 // URL montado em runtime para não ser visível em texto simples
@@ -672,20 +676,23 @@ class MainActivity : AppCompatActivity() {
                                 showUpdateAvailableDialog(latestVersion, downloadUrl, mandatory = true)
                             }
                         } else {
+                            val wasDisabled = isAppDisabled
                             isAppDisabled = false
                             binding.swipeRefresh.isEnabled = true
-                            loadInitialUrl()
+                            if (isInitialLaunch || wasDisabled) {
+                                loadInitialUrl()
+                            }
                             if (hasUpdate) {
                                 showUpdateAvailableDialog(latestVersion, downloadUrl, mandatory = true)
                             }
                         }
                     }
                 } else {
-                    runOnUiThread { if (!isAppDisabled) loadInitialUrl() }
+                    runOnUiThread { if (isInitialLaunch && !isAppDisabled) loadInitialUrl() }
                 }
             } catch (_: Exception) {
                 // Se não houver internet ou erro, tenta carregar (que mostrará o ecrã offline nativo)
-                runOnUiThread { if (!isAppDisabled) loadInitialUrl() }
+                runOnUiThread { if (isInitialLaunch && !isAppDisabled) loadInitialUrl() }
             }
         }.start()
     }
@@ -764,6 +771,13 @@ class MainActivity : AppCompatActivity() {
         } catch (e: Exception) {
             e.printStackTrace()
             Toast.makeText(this, "Installation fehlgeschlagen: ${e.message}", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (!isScanning && System.currentTimeMillis() - lastStatusCheckTime > 60_000) {
+            checkForUpdatesOnStartup(isInitialLaunch = false)
         }
     }
 

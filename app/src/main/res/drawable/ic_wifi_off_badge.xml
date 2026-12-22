@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="120dp"
+    android:viewportWidth="160"
+    android:viewportHeight="120">
+
+    <!-- Bottom Wi-Fi dot / wedge -->
+    <path
+        android:fillColor="#362D2D"
+        android:pathData="M80,108 L65.86,93.86 A20,20 0 0,1 94.14,93.86 Z" />
+
+    <!-- Inner Wi-Fi arc -->
+    <path
+        android:fillColor="#362D2D"
+        android:pathData="M47.47,75.47 A46,46 0 0,1 112.53,75.47 L103.33,84.67 A33,33 0 0,0 56.67,84.67 Z" />
+
+    <!-- Middle Wi-Fi arc -->
+    <path
+        android:fillColor="#362D2D"
+        android:pathData="M29.09,57.09 A72,72 0 0,1 130.91,57.09 L121.72,66.28 A59,59 0 0,0 38.28,66.28 Z" />
+
+    <!-- Outer Wi-Fi arc -->
+    <path
+        android:fillColor="#362D2D"
+        android:pathData="M10.70,38.70 A98,98 0 0,1 149.30,38.70 L140.10,47.90 A85,85 0 0,0 19.90,47.90 Z" />
+
+    <!-- Blue circular error badge (cleanly covering upper-right arc edge) -->
+    <path
+        android:fillColor="#3B52A4"
+        android:pathData="M110,41 A21,21 0 1,0 152,41 A21,21 0 1,0 110,41 Z" />
+
+    <!-- Crisp white X inside badge -->
+    <path
+        android:pathData="M123.5,33.5 L138.5,48.5 M138.5,33.5 L123.5,48.5"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="5"
+        android:strokeLineCap="butt" />
+</vector>
